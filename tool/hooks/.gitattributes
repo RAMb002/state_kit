@@ -1,0 +1,2 @@
+# Windows would add line endings that the shell cannot read.
+pre-commit text eol=lf

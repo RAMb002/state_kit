@@ -1,0 +1,13 @@
+#!/bin/sh
+# Updates the shared README sections when a commit changes a README or a guide.
+#
+# Turn it on once with: git config core.hooksPath tool/hooks
+
+if git diff --cached --quiet -- \
+  README.md ':(glob)packages/*/README.md' ':(glob)packages/*/doc/*.md'; then
+  exit 0
+fi
+
+# Git sets these in a worktree, where they would confuse Flutter's own Git calls.
+unset GIT_DIR GIT_WORK_TREE
+exec dart "$(dirname "$0")/../sync_staged_readmes.dart"

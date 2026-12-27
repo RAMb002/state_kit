@@ -140,7 +140,8 @@ void main() {
                 AsyncStateConsumer.combine(
                   source: (_) => source.watch,
                   handleEmpty: false,
-                  dataBuilder: (_, _, _) => const Text('combined consumer data'),
+                  dataBuilder: (_, _, _) =>
+                      const Text('combined consumer data'),
                 ),
               ],
             ),

@@ -17,3 +17,8 @@ workspace:
   - packages/cubit_kit/example
   - packages/provider_kit
   - packages/provider_kit/example
+
+dev_dependencies:
+  analyzer: ^14.8.0
+  lints: ^6.0.0
+  test: ^1.27.0

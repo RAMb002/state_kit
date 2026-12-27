@@ -1,60 +1,76 @@
-# Contributing to ProviderKit
+# Contributing to state_kit
 
-Thank you for taking the time to contribute to ProviderKit! Contributions, bug fixes, documentation improvements, and new ideas are always welcome.
+Thank you for taking the time to contribute! Bug fixes, documentation improvements, and new ideas are always welcome. This guide applies to every package in this repository.
 
-## Proposing a Change
+## Before you start
 
-Before starting work on a new feature, significant change, or non-trivial improvement, please **open an issue first** to discuss the proposal.
+- **Questions:** Ask them in the [discussions](https://github.com/RAMb002/state_kit/discussions).
+- **Bug fixes and small changes:** You may open a pull request directly, although opening an [issue](https://github.com/RAMb002/state_kit/issues) first is recommended.
+- **New features and significant changes:** Please open an issue first, so that the change can be discussed before you start working on it.
 
-This helps ensure that the proposed change aligns with ProviderKit's goals before significant development work begins.
+## Finding the right package
 
-For bug fixes and smaller changes, you may submit a pull request directly, although opening an issue first is still recommended.
+The kits are built on the smaller packages, so a change in one of those reaches every kit. Make a change in the package that contains the code:
 
-## Creating a Pull Request
+| Area | Package |
+| --- | --- |
+| Notifiers | `change_notifier_kit` |
+| Notifiers provided with provider | `provider_kit` |
+| Cubits and Blocs | `cubit_kit` |
+| Async states and the tasks that load them | `async_state` |
+| Mutations | `mutations` |
+| Widgets | `state_widgets` |
+| Debounce and throttle | `rate_kit` |
+| Base types that the packages share | `state_core` |
 
-Before creating a pull request, please ensure you have completed the following steps:
+`change_notifier_kit` and `cubit_kit` have largely the same features. When you change one of them, check whether the other needs the same change.
 
-1. Fork the repository and create a dedicated branch from `dev`.
-2. Keep your changes focused on the proposed issue or feature.
-3. Discuss significant changes in the related issue before starting implementation.
+## Setting up the project
 
-### Before Submitting
+You need Flutter, even for the Dart packages, because all packages share one workspace.
 
-1. Install all dependencies with `flutter pub get`.
-2. If you've fixed a bug or added code that should be tested, add appropriate tests.
-3. Pull requests without **100% test coverage** will not be approved.
-4. Ensure the complete test suite passes.
-5. If you've changed the public API, make sure to update or add the relevant documentation and examples.
-6. Update the README when your changes affect user-facing functionality, and add a [changelog note](#changelog) for every change to the code of a package.
-7. Format your code with `dart format .`.
-8. Analyze your code with `dart analyze --fatal-infos --fatal-warnings .`.
-9. Ensure your commits are atomic and have clear, meaningful messages. The maintainers may squash commits upon merge.
-10. Create the pull request with a clear description of the changes.
-11. Verify that the **CI passed** check is green. It tests every package.
+1. Fork the repository, and create a branch from `dev`.
+2. In the root folder, install the dependencies of every package:
 
-Please make sure all of the above requirements are satisfied before requesting a review. Reviewers may request additional tests, documentation, or changes before a pull request can be approved.
+   ```sh
+   flutter pub get
+   ```
 
-## Documentation
+3. Turn on the Git hook of the project, which keeps [shared README sections](#shared-readme-sections) up to date:
 
-Documentation improvements are welcome.
+   ```sh
+   git config core.hooksPath tool/hooks
+   ```
 
-When changing or adding public APIs, please update the relevant documentation and examples to reflect the changes.
+## Making a change
 
-Documentation and examples should remain consistent with the current API.
+Keep your change focused on one issue or feature, and follow the conventions of the existing code.
 
-Some README sections are shared: a package marks them with `<!-- #region name -->`, and the kit READMEs reuse them with `<!-- #include package:name -->`. An include can also replace a word, as in `<!-- #include package:name notifier=Cubit -->`. Sections that every package README has, such as the ending, are written once in the root README and reused with `<!-- #include root:name -->`.
+### Tests
 
-Always change the original section, not a copy. To update the copies automatically with every commit, turn on the Git hook of the project once:
+Every package requires **100% test coverage**, and a pull request below it fails.
 
-```sh
-git config core.hooksPath tool/hooks
-```
+- Add tests for new behavior, including the relevant edge cases.
+- When you fix a bug, add a test that fails without the fix.
+- Change an existing test only when its behavior changes on purpose.
 
-Without the hook, run `dart run tool/sync_readmes.dart` after changing a shared section. `dart run tool/sync_readmes.dart --check` fails when a copy is out of date.
+Run the tests in the folder of the package, with `flutter test` for a Flutter package and `dart test` for a Dart package.
 
-## Changelog
+### Documentation
 
-Add a note under `## Unreleased` at the top of the package's `CHANGELOG.md`. Add the heading if it is missing, and start the note of a breaking change with `**Breaking:**`:
+When you change the public API, update the documentation comments, the README, and the examples of the package.
+
+### Shared README sections
+
+Some README sections appear in several packages. The original is marked with `<!-- #region name -->`, and every copy with `<!-- #include package:name -->`. Always change the original. The Git hook updates the copies when you commit, and stops a commit that changes a copy.
+
+- A copy can replace a word, as in `<!-- #include package:name notifier=Cubit -->`.
+- The root README contains the sections that every package has, such as the ending. A copy of them is marked with `<!-- #include root:name -->`.
+- Without the hook, run `dart run tool/sync_readmes.dart` to update the copies.
+
+### Changelog
+
+Add a note for every change to the code of a package, under `## Unreleased` at the top of its `CHANGELOG.md`. Add the heading if it is missing, and start the note of a breaking change with `**Breaking:**`:
 
 ```markdown
 ## Unreleased
@@ -63,26 +79,25 @@ Add a note under `## Unreleased` at the top of the package's `CHANGELOG.md`. Add
 - **Breaking:** rename `Throttle.stop` to `Throttle.cancel`.
 ```
 
-Do not change version numbers. A release calculates them from these notes. A pull request fails when it breaks the public API of a released package without a `**Breaking:**` note. Run `dart tool/breaking_changes.dart` to check it yourself.
+Do not change version numbers. A release calculates them from these notes.
 
-Changed behavior cannot be detected. If you had to change an existing test, the change is probably breaking.
+A pull request fails when it breaks the public API of a released package without a `**Breaking:**` note. Run `dart tool/breaking_changes.dart` to check it yourself. Changed behavior cannot be detected: if you had to change an existing test, the change is probably breaking.
 
-## Tests
+## Opening a pull request
 
-ProviderKit aims to maintain **100% test coverage**.
+1. Format and analyze the code in the root folder:
 
-When adding or changing functionality:
+   ```sh
+   dart format .
+   dart analyze --fatal-infos .
+   ```
 
-- Add tests for new behavior.
-- Update existing tests when behavior changes.
-- Include relevant edge cases.
-- Ensure the complete test suite passes before submitting a pull request.
+2. Make sure that all tests pass.
+3. Keep your commits atomic, with clear messages. The maintainers may squash them.
+4. Open the pull request to `dev`, describe the change, and link the related issue.
+5. Wait for the **CI passed** check. It tests every package, and must be green before a review.
 
-## Code Style
-
-Please follow the existing Dart and Flutter conventions used throughout the project.
-
-Run `dart format` and `dart analyze` before submitting your pull request.
+Reviewers may request more tests, documentation, or changes before they approve a pull request.
 
 ## Releasing
 
@@ -109,4 +124,4 @@ A new package needs its first version published by hand, with `flutter pub publi
 
 ## License
 
-By contributing to ProviderKit, you agree that your contributions will be licensed under the project's [BSD 2-Clause License](LICENSE).
+By contributing to state_kit, you agree that your contributions will be licensed under the project's [BSD 2-Clause License](LICENSE).

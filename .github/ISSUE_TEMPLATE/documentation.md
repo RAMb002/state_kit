@@ -1,11 +1,14 @@
 ---
 name: Documentation
-about: Report unclear, missing, or incorrect documentation for ProviderKit.
+about: Report unclear, missing, or incorrect documentation.
 title: "[Docs]: "
 labels: documentation
 assignees:
   - RAMb002
 ---
+
+**Package**
+The package that the documentation belongs to, such as `cubit_kit`.
 
 **Documentation Issue**
 Clearly describe what is unclear, missing, incorrect, or outdated.

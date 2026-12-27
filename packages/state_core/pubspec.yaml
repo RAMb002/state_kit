@@ -1,7 +1,14 @@
 name: state_core
-description: A starting point for Dart libraries or applications.
+description: The common ground of all state_kit packages. One small contract for state, changes, errors, and disposal, for anyone who builds state management in Dart.
 version: 0.1.0
 repository: https://github.com/RAMb002/state_kit/tree/main/packages/state_core
+issue_tracker: https://github.com/RAMb002/state_kit/issues
+
+topics:
+  - dart
+  - state-management
+  - state
+  - observer
 
 environment:
   sdk: ^3.14.0

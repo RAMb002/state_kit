@@ -14,8 +14,22 @@
 
 Lightweight, pure-Dart utilities for controlling the timing and frequency of operations.
 
+- [Getting started](#getting-started)
 - [Debounce](#debounce)
 - [Throttle](#throttle)
+
+## Getting started
+
+Add it to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  rate_kit: ^0.0.1
+```
+
+```dart
+import 'package:rate_kit/rate_kit.dart';
+```
 
 ## Debounce
 

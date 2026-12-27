@@ -24,6 +24,19 @@ packages.
 - `GenerationGuard`: identifies outdated asynchronous work.
 - `disposeWith`: disposes a resource together with its owner.
 
+## Getting started
+
+Add it to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  state_core: ^0.1.0
+```
+
+```dart
+import 'package:state_core/state_core.dart';
+```
+
 ## State sources
 
 A `StateSource` exposes its current `state`, and `subscribe()` calls a

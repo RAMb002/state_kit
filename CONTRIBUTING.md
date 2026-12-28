@@ -21,6 +21,7 @@ The kits are built on the smaller packages, so a change in one of those reaches 
 | Mutations | `mutations` |
 | Widgets | `state_widgets` |
 | Debounce and throttle | `rate_kit` |
+| Test functions and matchers for apps | `state_test` |
 | Base types that the packages share | `state_core` |
 
 `change_notifier_kit` and `cubit_kit` have largely the same features. When you change one of them, check whether the other needs the same change.

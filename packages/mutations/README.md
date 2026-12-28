@@ -407,6 +407,17 @@ test('creates a todo', () async {
 });
 ```
 
+To test the states that a mutation goes through, add [state_test](https://pub.dev/packages/state_test) to your `dev_dependencies`:
+
+```dart
+testStates(
+  'shows loading, then the todo',
+  build: () => Mutation<String>(),
+  act: (createTodo) => createTodo.run(() async => 'Buy milk'),
+  expect: () => [isMutationLoading(), isMutationSuccess('Buy milk')],
+);
+```
+
 `configureMutations` can only be called once. If your tests configure it, reset it after each test with `tearDown(resetMutationsForTesting);`.
 
 ---

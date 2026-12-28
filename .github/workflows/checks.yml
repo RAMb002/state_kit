@@ -66,6 +66,7 @@ jobs:
           - state_core
           - async_state
           - mutations
+          - state_test
           - rate_kit
           - state_widgets
           - change_notifier_kit

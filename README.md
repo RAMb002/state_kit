@@ -50,6 +50,12 @@ The smaller packages inside the kits. Use one directly when you need only that p
 | [rate_kit](packages/rate_kit/README.md) | Dart | Limits how often an operation runs, with debounce and throttle. |
 | [state_core](packages/state_core/README.md) | Dart | Shared base types of these packages. Apps rarely need it directly. |
 
+## Testing
+
+| Package | Type | What it does |
+| --- | --- | --- |
+| [state_test](packages/state_test/README.md) | Dart | Tests the states of notifiers, Cubits, Blocs, and mutations in a few lines. Add it to your `dev_dependencies`, next to any kit. |
+
 Each package has its own README, which explains all of its features with examples.
 
 ---

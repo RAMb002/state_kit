@@ -726,6 +726,23 @@ blocTest<ProductsCubit, AsyncState<List<Product>>>(
 );
 ```
 
+`blocTest` cannot follow a mutation. Add [state_test](https://pub.dev/packages/state_test) to your `dev_dependencies` to test the mutations inside a Cubit or Bloc:
+
+```dart
+testStates(
+  'shows an error when signing in fails',
+  build: () => AuthCubit(OfflineAuthApi()),
+  source: (cubit) => cubit.signInMutation,
+  act: (cubit) => cubit.signIn('ada@example.com', 'secret'),
+  expect: () => [
+    isMutationLoading(),
+    isMutationError(isA<OfflineException>()),
+  ],
+);
+```
+
+The package also tests the states of Cubits and Blocs, and its matchers, such as `isAsyncData`, work in `blocTest` too.
+
 Add `BlocSourceMixin` to a mock, so that the state widgets can listen to it:
 
 ```dart

@@ -8,6 +8,7 @@ workspace:
   - packages/state_core
   - packages/async_state
   - packages/mutations
+  - packages/state_test
   - packages/state_widgets
   - packages/state_widgets/example
   - packages/rate_kit

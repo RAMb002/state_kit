@@ -606,6 +606,25 @@ See [AsyncOperations](https://pub.dev/packages/async_state#asyncoperations) in t
 
 ## Testing
 
+Add [state_test](https://pub.dev/packages/state_test) to your `dev_dependencies` to test a notifier in a few lines. Create it, use it, and list the states that must follow:
+
+```yaml
+dev_dependencies:
+  state_test: ^0.1.0
+```
+
+```dart
+testStates(
+  'rebuild shows loading, then the products',
+  build: () => ProductsNotifier(FakeProductRepository()),
+  setUp: (notifier) => notifier.ensureLoaded(),
+  act: (notifier) => notifier.rebuild(),
+  expect: () => [isAsyncLoading(), isAsyncData(fakeProducts)],
+);
+```
+
+It disposes the notifier when the test ends, and it also tests mutations and state fields.
+
 `ChangeNotifierKit.configure` can only be called once. If your tests configure it, reset the configuration after each test:
 
 ```dart

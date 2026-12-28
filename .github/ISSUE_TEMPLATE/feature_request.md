@@ -1,11 +1,14 @@
 ---
 name: Feature Request
-about: Suggest an improvement or new feature for ProviderKit.
+about: Suggest an improvement or new feature.
 title: "[Feature]: "
 labels: enhancement
 assignees:
   - RAMb002
 ---
+
+**Package**
+The package that the feature belongs to, such as `cubit_kit`.
 
 **Description**
 A clear and concise description of the feature you would like to see.

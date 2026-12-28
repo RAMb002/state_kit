@@ -1,0 +1,31 @@
+name: state_widgets
+description: Flutter widgets that show the loading, error, empty, and data states of your app, with default views that you design once.
+version: 0.1.0
+repository: https://github.com/RAMb002/state_kit/tree/main/packages/state_widgets
+issue_tracker: https://github.com/RAMb002/state_kit/issues
+
+topics:
+  - flutter
+  - state-management
+  - widget
+  - ui
+  - async
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=1.17.0"
+
+resolution: workspace
+
+dependencies:
+  async_state: ^0.1.0
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  nested: ^1.0.0
+  state_core: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

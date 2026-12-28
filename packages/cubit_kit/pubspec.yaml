@@ -1,0 +1,41 @@
+name: cubit_kit
+description: Cubits and Blocs that load their own data, keep track of loading and errors, and clean up after themselves. Built on flutter_bloc, with mutations and widgets included.
+version: 0.1.0
+repository: https://github.com/RAMb002/state_kit/tree/main/packages/cubit_kit
+issue_tracker: https://github.com/RAMb002/state_kit/issues
+
+topics:
+  - flutter
+  - state-management
+  - bloc
+  - cubit
+  - async
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=1.17.0"
+
+resolution: workspace
+
+dependencies:
+  async_state: ^0.1.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  meta: ^1.16.0
+  mutations: ^0.1.0
+  rate_kit: ^0.0.1
+  state_core: ^0.1.0
+  state_widgets: ^0.1.0
+
+dev_dependencies:
+  bloc_concurrency: ^0.3.0
+  bloc_test: ^10.0.0
+  fake_async: ^1.3.3
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  hydrated_bloc: ^11.0.0
+  material_ui: ^1.14.0
+  mocktail: ^1.0.4
+  replay_bloc: ^0.3.0

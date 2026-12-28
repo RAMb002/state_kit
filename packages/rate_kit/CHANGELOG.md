@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.0.2
+
 - Add install steps to the README.
 - Add an example.
 

@@ -24,7 +24,7 @@ Add it to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  rate_kit: ^0.0.1
+  rate_kit: ^0.0.2
 ```
 
 ```dart

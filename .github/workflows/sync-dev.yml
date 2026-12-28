@@ -40,7 +40,9 @@ jobs:
 
       - name: Merge main and open the pull request
         env:
-          BRANCH: chore/sync-main
+          # When a branch is deleted, Codecov ignores the first 11 letters of its
+          # name. If the rest is "main" or "dev", it forgets that branch.
+          BRANCH: sync/main-to-dev
           GH_TOKEN: ${{ steps.app.outputs.token }}
           BODY: |
             Brings every change on `main` into `dev`: released versions, and anything that was changed on `main` directly.

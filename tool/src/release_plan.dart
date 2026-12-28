@@ -8,6 +8,7 @@ class Release {
     required this.package,
     required this.version,
     this.updates = const <String>[],
+    this.reason,
   });
 
   final Package package;
@@ -15,6 +16,9 @@ class Release {
 
   /// Notes about breaking versions of the packages it depends on.
   final List<String> updates;
+
+  /// Why it is part of the release of one chosen package.
+  final String? reason;
 
   bool get isBreaking => version.isBreakingAfter(package.version);
 
@@ -28,17 +32,72 @@ class Release {
 /// releases every package that depends on it with a breaking version, because
 /// these packages expose its API. The keys of [notes] and [versions] are
 /// package names. [versions] replaces calculated versions.
+///
+/// With [only], the notes of other packages stay unreleased, except for the
+/// packages that have to go along:
+/// - The ones that depend on a breaking release.
+/// - The ones that a released package depends on, because its new code may
+///   need theirs.
 List<Release> planReleases(
   List<Package> packages, {
   required Map<String, String> notes,
   Map<String, Version> versions = const <String, Version>{},
+  String? only,
 }) {
-  for (final String name in versions.keys) {
+  for (final String name in <String>[...versions.keys, ?only]) {
     if (!packages.any((package) => package.name == name)) {
       throw Failure('There is no package "$name".');
     }
   }
+  if (only == null) return _plan(packages, notes, versions);
+  if ((notes[only] ?? '').isEmpty) {
+    throw Failure('$only has no notes under "## Unreleased".');
+  }
 
+  final Map<String, String> reasons = <String, String>{only: 'chosen'};
+  Map<String, T> included<T>(Map<String, T> values) {
+    return <String, T>{
+      for (final MapEntry<String, T> entry in values.entries)
+        if (reasons.containsKey(entry.key)) entry.key: entry.value,
+    };
+  }
+
+  // Every package that goes along can bring others.
+  while (true) {
+    final int count = reasons.length;
+    final List<Release> releases = _plan(
+      packages,
+      included(notes),
+      included(versions),
+      reasons: reasons,
+    );
+    for (final Release release in releases) {
+      final String name = release.package.name;
+      reasons.putIfAbsent(name, () => 'depends on a breaking release');
+      for (final Package package in packages) {
+        if ((notes[package.name] ?? '').isNotEmpty &&
+            dependentsOf(package.name, packages).contains(name)) {
+          reasons.putIfAbsent(package.name, () => '`$name` depends on it');
+        }
+      }
+    }
+    if (reasons.length > count) continue;
+
+    for (final String name in versions.keys) {
+      if (!reasons.containsKey(name)) {
+        throw Failure('$name is not released together with $only.');
+      }
+    }
+    return releases;
+  }
+}
+
+List<Release> _plan(
+  List<Package> packages,
+  Map<String, String> notes,
+  Map<String, Version> versions, {
+  Map<String, String> reasons = const <String, String>{},
+}) {
   final Map<String, Release> releases = <String, Release>{};
   for (final Package package in packages) {
     final String ownNotes = notes[package.name] ?? '';
@@ -74,6 +133,7 @@ List<Release> planReleases(
       package: package,
       version: version,
       updates: updates,
+      reason: reasons[package.name],
     );
   }
   return releases.values.toList();

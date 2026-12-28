@@ -10,8 +10,15 @@ void main() {
   setUp(() => repository = TestRepository());
   tearDown(() => repository.delete());
 
-  void expectFailure(String message, {String versions = ''}) {
-    final ProcessResult result = repository.run('release', <String>[versions]);
+  void expectFailure(
+    String message, {
+    String versions = '',
+    String package = 'all packages',
+  }) {
+    final ProcessResult result = repository.run('release', <String>[
+      '--package=$package',
+      versions,
+    ]);
 
     expect(result.exitCode, 1);
     expect(result.stderr, contains(message));
@@ -125,6 +132,165 @@ void main() {
     repository.run('release', <String>['rate=1.0.0']);
 
     expect(repository.read('.git/output'), 'tags=rate-v1.0.0\n');
+  });
+
+  test(
+    'a released package requires the latest version of its dependencies',
+    () {
+      repository
+        ..write('packages/core/pubspec.yaml', 'name: core\nversion: 0.1.1\n')
+        ..addNotes('kit', '- Use a.')
+        ..commit('chore: release core-v0.1.1')
+        ..git(<String>['tag', 'core-v0.1.1']);
+
+      repository.run('release');
+
+      expect(
+        repository.read('packages/kit/pubspec.yaml'),
+        'name: kit\nversion: 0.1.1\ndependencies:\n  core: ^0.1.1\n',
+      );
+    },
+  );
+
+  group('with one package', () {
+    ProcessResult release(String package, [String versions = '']) {
+      final ProcessResult result = repository.run('release', <String>[
+        '--package=$package',
+        versions,
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      return result;
+    }
+
+    test('leaves everything else for a later release', () {
+      repository
+        ..addNotes('core', '- Add a.')
+        ..addNotes('kit', '- **Breaking:** b.')
+        ..addNotes('rate', '- Add c.')
+        ..write('packages/kit/lib/kit.dart', '// changed\n')
+        ..commit('feat: a, b, c');
+
+      release('core');
+
+      expect(repository.read('.git/output'), 'tags=core-v0.1.1\n');
+      expect(
+        repository.read('.git/summary'),
+        startsWith(
+          '| Package | Now | Next | Why |\n'
+          '| --- | --- | --- | --- |\n'
+          '| core | 0.1.0 | **0.1.1** | chosen |\n\n',
+        ),
+      );
+      expect(
+        repository.git(<String>['diff', '--name-only']).split('\n'),
+        <String>[
+          'packages/core/CHANGELOG.md',
+          'packages/core/README.md',
+          'packages/core/example/pubspec.yaml',
+          'packages/core/pubspec.yaml',
+        ],
+      );
+
+      repository
+        ..commit('chore: release core-v0.1.1')
+        ..git(<String>['tag', 'core-v0.1.1'])
+        ..write('.git/output', '');
+      release('all packages');
+
+      expect(
+        repository.read('.git/output'),
+        'tags=kit-v0.2.0 app-v0.2.0 rate-v0.1.1\n',
+      );
+      expect(
+        repository.read('packages/kit/pubspec.yaml'),
+        contains('  core: ^0.1.1\n'),
+      );
+    });
+
+    test('shows why other packages go along', () {
+      repository
+        ..addNotes('core', '- Add a.')
+        ..addNotes('kit', '- **Breaking:** b.')
+        ..addNotes('rate', '- Add c.')
+        ..commit('feat: a, b, c');
+
+      release('kit', 'core=0.1.4');
+
+      expect(
+        repository.read('.git/output'),
+        'tags=core-v0.1.4 kit-v0.2.0 app-v0.2.0\n',
+      );
+      expect(
+        repository.read('.git/summary'),
+        startsWith(
+          '| Package | Now | Next | Why |\n'
+          '| --- | --- | --- | --- |\n'
+          '| core | 0.1.0 | **0.1.4** | `kit` depends on it |\n'
+          '| kit | 0.1.0 | **0.2.0** (breaking) | chosen |\n'
+          '| app | 0.1.0 | **0.2.0** (breaking) '
+          '| depends on a breaking release |\n\n',
+        ),
+      );
+      expect(
+        repository.read('packages/rate/CHANGELOG.md'),
+        startsWith('## Unreleased\n\n- Add c.\n'),
+      );
+    });
+
+    test('"all packages" releases everything', () {
+      repository
+        ..addNotes('core', '- Add a.')
+        ..addNotes('rate', '- Add b.')
+        ..commit('feat: a, b');
+
+      release('all packages');
+
+      expect(repository.read('.git/output'), 'tags=core-v0.1.1 rate-v0.1.1\n');
+      expect(
+        repository.read('.git/summary'),
+        startsWith('| Package | Now | Next |\n| --- | --- | --- |\n'),
+      );
+    });
+
+    test('ignores forgotten notes of packages that it does not use', () {
+      repository
+        ..addNotes('core', '- Add a.')
+        ..write('packages/rate/lib/rate.dart', '// changed\n')
+        ..write('packages/kit/lib/kit.dart', '// changed\n')
+        ..commit('feat: a');
+
+      release('core');
+
+      expect(repository.read('.git/output'), 'tags=core-v0.1.1\n');
+    });
+
+    test('fails when a package that it uses has no notes', () {
+      repository
+        ..addNotes('app', '- Add a.')
+        ..write('packages/core/lib/core.dart', '// changed\n')
+        ..commit('feat: a');
+
+      expectFailure('no notes under "## Unreleased": core.', package: 'app');
+    });
+
+    test('fails when a package that goes along was never released', () {
+      repository
+        ..addNotes('core', '- **Breaking:** a.')
+        ..commit('feat!: a')
+        ..git(<String>['tag', '--delete', 'app-v0.1.0']);
+
+      expectFailure('These versions have no tag: app-v0.1.0.', package: 'core');
+    });
+
+    test('fails when there is nothing to release', () {
+      repository
+        ..addNotes('core', '- Add a.')
+        ..commit('feat: a');
+
+      expectFailure('rate has no notes', package: 'rate');
+      expectFailure('There is no package "typo"', package: 'typo');
+      expectFailure('There is no package ""', package: '');
+    });
   });
 
   test('fails without notes', () {

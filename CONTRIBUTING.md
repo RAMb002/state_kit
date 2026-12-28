@@ -113,6 +113,11 @@ For maintainers:
 
 A dry run stops before step 3. The workflow asks only the required reviewers of the `release` environment, and fails when there are none.
 
+To release a single package, select it when you run the workflow. The notes of the other packages stay unreleased, except for the packages that have to go along:
+
+- Packages that depend on a breaking release.
+- Packages with notes that a released package depends on, because its new code may need theirs.
+
 | Notes under `## Unreleased` | Next version |
 | --- | --- |
 | Any note | `0.1.0` → `0.1.1` |

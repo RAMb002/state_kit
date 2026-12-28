@@ -84,6 +84,12 @@ final class LogObserver extends StateObserver {
   const LogObserver();
 
   @override
+  void onCreate(StateSource<Object?> source) {
+    super.onCreate(source);
+    print('${source.runtimeType} created');
+  }
+
+  @override
   void onChange(StateSource<Object?> source, StateChange<Object?> change) {
     super.onChange(source, change);
     print('${source.runtimeType}: $change');
@@ -98,8 +104,16 @@ final class LogObserver extends StateObserver {
     super.onError(source, error, stackTrace);
     print('${source.runtimeType} failed: $error');
   }
+
+  @override
+  void onDispose(StateSource<Object?> source) {
+    super.onDispose(source);
+    print('${source.runtimeType} disposed');
+  }
 }
 ```
+
+Every method is optional, so override only the ones you need.
 
 Packages whose sources report take the observer through their configuration.
 Pass the same observer to each of them to observe every source in one place.

@@ -12,7 +12,7 @@
   <a href="https://opensource.org/license/bsd-2-clause/"><img src="https://img.shields.io/badge/License-BSD%202--Clause-blue.svg" alt="License: BSD 2-Clause"></a>
 </p>
 
-**mutations** is a pure Dart package for operations that change data, such as signing in, submitting a form, or deleting an item. A `Mutation` runs your operation, publishes its idle, loading, success, and error states, and returns the outcome of each execution. Mutations work with plain Dart classes, Flutter's `ChangeNotifier`, and any state-management package.
+**mutations** is a pure Dart package for operations that change data, such as signing in, submitting a form, or deleting an item. A `Mutation` runs your operation, publishes its idle, loading, success, and error states, and returns the outcome of each execution. Mutations work with plain Dart classes, a `ChangeNotifier`, a `StatefulWidget`, and any state-management package.
 
 ## Features
 

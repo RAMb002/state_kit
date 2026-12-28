@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Add install steps to the README.
+- Add an example.
 
 ## 0.0.1
 

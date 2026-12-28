@@ -1,4 +1,7 @@
-# Releases every package with notes under "## Unreleased" in its changelog.
+# Releases every package with notes under "## Unreleased" in its changelog, or
+# only one of them. With one package, two kinds of packages go along: the ones
+# that depend on a breaking release, and the ones with notes that a released
+# package depends on.
 #
 # 1. Plan      Creates the release commit and its tags, but does not push them.
 #              Shows every package with its new version and changelog.
@@ -11,11 +14,26 @@
 # dry run stops after step 2.
 
 name: Release
-run-name: ${{ inputs.dry_run && 'Release (dry run)' || 'Release' }}
+run-name: Release ${{ inputs.package }}${{ inputs.dry_run && ' (dry run)' || '' }}
 
 on:
   workflow_dispatch:
     inputs:
+      package:
+        description: What to release
+        type: choice
+        default: all packages
+        options:
+          - all packages
+          - state_core
+          - async_state
+          - mutations
+          - state_test
+          - rate_kit
+          - state_widgets
+          - change_notifier_kit
+          - cubit_kit
+          - provider_kit
       dry_run:
         description: Only show and check what would be released
         type: boolean
@@ -71,8 +89,9 @@ jobs:
       - name: Update versions and changelogs
         id: plan
         env:
+          PACKAGE: ${{ inputs.package }}
           VERSIONS: ${{ inputs.versions }}
-        run: dart tool/release.dart "$VERSIONS"
+        run: dart tool/release.dart "--package=$PACKAGE" "$VERSIONS"
 
       - name: Create the release commit and its tags
         env:

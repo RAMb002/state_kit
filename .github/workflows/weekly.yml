@@ -1,0 +1,23 @@
+# Finds problems that come from new Flutter or dependency versions, not from a
+# change in this repository.
+
+name: Weekly
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Flutter ${{ matrix.channel }}
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, beta]
+    uses: ./.github/workflows/checks.yml
+    with:
+      channel: ${{ matrix.channel }}

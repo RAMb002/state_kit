@@ -1,112 +1,78 @@
-[![Build](https://github.com/RAMb002/provider_kit/actions/workflows/build.yml/badge.svg)](https://github.com/RAMb002/provider_kit/actions/workflows/build.yml)
-<a href="https://codecov.io/gh/RAMb002/provider_kit"><img src="https://codecov.io/gh/RAMb002/provider_kit/branch/main/graph/badge.svg" alt="codecov">
-[![License: BSD 2-Clause](https://img.shields.io/badge/License-BSD%202--Clause-blue.svg)](https://opensource.org/license/bsd-2-clause/)
-[![Widgetbook](https://img.shields.io/badge/Widgetbook-Live%20Demo-blue?logo=flutter)](https://RAMb002.github.io/provider_kit/widgetbook/)
-
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/76d037a7-16b0-4d77-92f0-18fa7d815ba9"
+  <img src="../../assets/banners/provider_kit.png"
    width="100%"
-   alt="ProviderKit"
+   alt="provider_kit"
    style="border-radius: 16px;"
    />
 </p>
 
----
+<p align="center">
+  <a href="https://github.com/RAMb002/state_kit/actions/workflows/build.yml"><img src="https://github.com/RAMb002/state_kit/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://app.codecov.io/gh/RAMb002/state_kit?flags%5B0%5D=provider_kit"><img src="https://codecov.io/gh/RAMb002/state_kit/branch/main/graph/badge.svg?flag=provider_kit" alt="codecov"></a>
+  <a href="https://opensource.org/license/bsd-2-clause/"><img src="https://img.shields.io/badge/License-BSD%202--Clause-blue.svg" alt="License: BSD 2-Clause"></a>
+</p>
 
-**ProviderKit** is a Flutter toolkit built on Flutter's `ChangeNotifier` and `Listenable` APIs, providing reusable notifiers, reactive widgets, and lifecycle utilities to help you write less code while keeping your application architecture simple, predictable, and maintainable. It works alongside the [`provider`](https://pub.dev/packages/provider) package for dependency injection and accessing notifiers from the widget tree.
+**provider_kit** is a Flutter toolkit built on Flutter's `ChangeNotifier`, providing reusable notifiers, reactive widgets, mutations, and lifecycle utilities to help you write less code while keeping your application architecture simple, predictable, and maintainable. It works alongside the [provider](https://pub.dev/packages/provider) package for dependency injection and accessing notifiers from the widget tree.
 
 ## Features
 
-- **Specialized Notifiers** — Manage simple state, structured view state, futures, and streams with dedicated notifier types.
-- **Async Safety** — `FutureNotifier` and `StreamNotifier` protect against outdated asynchronous operations.
+- **Specialized Notifiers** — Manage simple state, futures, and streams with dedicated notifier types.
+- **Async Safety** — `FutureNotifier` and `StreamNotifier` ignore the results of outdated builds.
 - **Reactive Widgets** — Builders, listeners, and consumers for responding to state changes and handling side effects.
-- **Multi-State Composition** — Combine multiple independent notifiers into a single typed state without creating additional aggregate notifiers or state classes.
-- **Structured View States** — Built-in initial, loading, data, empty, and error states with reusable, customizable UI.
+- **Provider Lookups** — Resolve provided notifiers with `context.source`, and follow them when a provider replaces them.
+- **Combined State** — Combine several notifiers into a single, typed state.
+- **Structured Async States** — Built-in initial, loading, data, empty, and error states with reusable, customizable UI.
 - **Mutations** — Handle user-triggered operations with observable states, execution results, and configurable concurrency.
-- **Reactive Fields** — Manage supporting values independently from a notifier's primary state.
+- **State Fields** — Manage supporting values with a `StateField`, independently from a notifier's main state.
 - **Error Mapping & Observation** — Centralize error information and monitor notifier lifecycle events and state changes.
-- **Automatic Resource Disposal** — Automatically dispose owned resources when their owner is disposed.
-
+- **Automatic Resource Disposal** — Automatically dispose mutations, tasks, and other resources together with their notifier.
 
 ## Contents
 
 - [Getting started](#getting-started)
 - [State](#state)
-  - [State Notifier](#statenotifier)
-  - [State Widgets](#state-widgets)
-  - [Multi State Widgets](#multi-state-widgets)
-- [View State](#viewstate)
-  - [View State Notifier](#viewstatenotifier)
-  - [Future Notifier](#futurenotifier)
-  - [Stream Notifier](#streamnotifier)
-  - [Shared Async Notifier Features](#shared-async-notifier-features)
-  - [View State Widgets](#view-state-widgets)
-  - [View State Widgets Provider](#viewstatewidgetsprovider)
-  - [Multi View State Widgets](#multi-view-state-widgets)
-  - [Cache Mixins](#cache-mixins)
-- [Mutation](#mutation)
+  - [StateNotifier](#statenotifier)
+  - [StateField](#statefield)
+  - [State widgets](#state-widgets)
+- [Async state](#async-state)
+  - [FutureNotifier](#futurenotifier)
+  - [StreamNotifier](#streamnotifier)
+  - [Refresh and rebuild](#refresh-and-rebuild)
+  - [AsyncStateNotifier](#asyncstatenotifier)
+  - [Async state widgets](#async-state-widgets)
+  - [Default widgets](#default-widgets)
+- [Mutations](#mutations)
   - [MutationGroup](#mutationgroup)
-- [State Field](#statefield)
-- [Automatic Resource Disposal](#automatic-resource-disposal)
-- [Nested State Listener](#nestedstatelistener)
-- [Notifier Observer](#notifierobserver)
-- [VS Code Extension](#vs-code-extension)
+- [Automatic resource disposal](#automatic-resource-disposal)
+- [Configuration](#configuration)
+- [Observing notifiers](#observing-notifiers)
+- [Single state object](#single-state-object)
+- [Testing](#testing)
+- [Learn more](#learn-more)
 
 ---
 
 ## Getting started
 
-#### Add them to your `pubspec.yaml` file
+Add both packages to your `pubspec.yaml`:
+
 ```yaml
 dependencies:
-  provider_kit: ^0.5.1
+  provider_kit: ^0.6.0
   provider: ^6.1.5 # For dependency injection
-  ```
-### Provider integration
-
-ProviderKit works with the [provider](https://pub.dev/packages/provider)
-package and is designed to integrate naturally with its dependency injection
-and widget-tree provider system.
-
-```dart
-ChangeNotifierProvider(
-  create: (_) => MyProvider(),
-  child: const MyApp(),
-)
 ```
 
-ProviderKit widgets can then resolve the provider from the widget tree when
-using their `.of` constructors.
-For complete documentation on dependency injection and provider registration,
-see the [provider](https://pub.dev/packages/provider) package documentation.
+```dart
+import 'package:provider/provider.dart';
+import 'package:provider_kit/provider_kit.dart';
+```
+
+provider_kit includes [change_notifier_kit](https://pub.dev/packages/change_notifier_kit), so its import provides everything shown below. For complete documentation on dependency injection, see the [provider](https://pub.dev/packages/provider) package documentation.
 
 ## State
 
-ProviderKit provides reusable notifiers and widgets for managing application
-state and reacting to state changes.
+provider_kit provides reusable notifiers and widgets for managing application state and reacting to state changes.
 
-### StateNotifier
-
-`StateNotifier` is the core notifier provided by ProviderKit. It is similar to
-Flutter's `ValueNotifier`, but provides additional capabilities for building
-application state.
-
-By extending `StateNotifier`, your providers become observable, allowing
-widgets to listen to state changes and react when the state is updated.
-
-```dart
-class MyProvider extends StateNotifier<int> {
-  MyProvider() : super(0);
-
-  void increment() => state++;
-  void decrement() => state--;
-}
-```
-
-## State Widgets
-
-State Widgets provide a simple way to listen to state changes and rebuild your
-UI in response to updates from a ProviderKit notifier.
 <p>
   <img
     src="https://github.com/user-attachments/assets/e5a1b3d2-6e95-4bcf-aa31-b88a5dd10046"
@@ -116,562 +82,297 @@ UI in response to updates from a ProviderKit notifier.
   />
 </p>
 
-ProviderKit provides three state widgets:
+### StateNotifier
 
-- [`StateBuilder`](#statebuilder) — rebuilds the UI when the state changes.
-- [`StateListener`](#statelistener) — listens for state changes and performs side effects.
-- [`StateConsumer`](#stateconsumer) — combines listening and rebuilding in one widget.
+`StateNotifier` is the core notifier of provider_kit. It is similar to Flutter's `ValueNotifier`, but provides additional capabilities for building application state.
 
-Each widget supports direct listenable access, context-based resolution
-through `.of`, and multiple listenables through `.multi`.
+Extend `StateNotifier` and update its `state` inside your methods. Listeners are notified only when the new state differs from the current one.
 
-For context-based resolution, expose listenables in the widget tree using
-a compatible provider, such as `ChangeNotifierProvider`,
-from the [`provider`](https://pub.dev/packages/provider) package.
-
-## StateBuilder
-
-A widget that rebuilds the UI when the notifier's state changes.
-
-**Resolve a listenable from the widget tree using the [provider](https://pub.dev/packages/provider) package:**
 ```dart
-StateBuilder.of<CounterNotifier, int>(
-  builder: (context, state, child) => Text('$state'),
+class CounterNotifier extends StateNotifier<int> {
+  CounterNotifier() : super(0);
+
+  void increment() => state++;
+  void decrement() => state--;
+}
+```
+
+### StateField
+
+`StateField<T>` is a lightweight reactive value for managing supporting state independently from a notifier's main state. It is useful for values such as search queries, filters, sorting options, and UI preferences.
+
+```dart
+final StateField<String> query = StateField<String>('');
+
+query.state = 'shoes';
+```
+
+Unlike the state of a `StateNotifier`, the state of a `StateField` can be set from outside. Call `query.dispose()` when the `StateField` is no longer needed, or create it as a [resource](#automatic-resource-disposal) to have it disposed automatically.
+
+### Providing notifiers
+
+Every notifier is a `ChangeNotifier`, so provide it with `ChangeNotifierProvider`, which also disposes it:
+
+```dart
+ChangeNotifierProvider(
+  create: (context) => CounterNotifier(),
+  child: const CounterPage(),
 );
 ```
 
-**Pass a listenable directly:**
+In callbacks such as `onPressed`, read the notifier with provider's `context.read`:
+
+```dart
+FilledButton(
+  onPressed: () => context.read<CounterNotifier>().increment(),
+  child: const Text('Add'),
+);
+```
+
+### State widgets
+
+<!-- #include state_widgets:state-widgets -->
+
+State widgets build UI from the state of a notifier and respond to its changes. There are three state widgets:
+
+- [`StateBuilder`](https://pub.dev/packages/state_widgets#statebuilder) — rebuilds the UI when the state changes.
+- [`StateListener`](https://pub.dev/packages/state_widgets#statelistener) — listens for state changes and performs side effects.
+- [`StateConsumer`](https://pub.dev/packages/state_widgets#stateconsumer) — combines listening and rebuilding in one widget.
+
+Each widget also has a [`.select`](https://pub.dev/packages/state_widgets#select-state-widgets) constructor for observing part of the state, and a [`.combine`](https://pub.dev/packages/state_widgets#combined-state-widgets) constructor for combining several notifiers. [`WatchBuilder`](https://pub.dev/packages/state_widgets#watchbuilder) rebuilds from every notifier read inside its builder.
+
+See [State widgets](https://pub.dev/packages/state_widgets#state-widgets) in the state_widgets documentation for details.
+
+<!-- #endinclude -->
+
+In the `source` of every state widget, look up the notifier with `context.source<P>()`, not provider's `context.watch` or `context.read`:
+
 ```dart
 StateBuilder(
-  listenable: counterNotifier,
-  rebuildWhen: (previous, current) => previous != current, // Default, optional
-  builder: (context, state, child) {
-    return Text('Count: $state');
-  },
-  child: YourStaticWidget(), // Optional, won't be rebuilt
+  source: (context) => context.source<CounterNotifier>(),
+  builder: (context, count, child) => Text('$count'),
 );
 ```
 
-## StateListener
+Only this widget rebuilds when the count changes.
 
-A widget that listens for state changes and executes side effects without rebuilding the UI.
-```dart
-StateListener.of<CounterNotifier, int>(
-  listenWhen: (previous, current) => previous != current, // Default, optional
-  callListenerOnInit: false, // Default, optional
-  listener: (context, state) {
-    // Can execute side effects here
-  },
-  child: YourWidget(),
-);
+### Several notifiers
 
-```
-
-## StateConsumer
-
-A widget that combines `StateListener` and `StateBuilder`,
-allowing you to listen for state changes and rebuild the UI
-from the same listenable.
+The `.combine` constructors read each notifier through `.watch`, a getter on the notifier itself rather than provider's `context.watch`. Look up each notifier with `context.source`:
 
 ```dart
-StateConsumer.of<CounterNotifier, int>(
-  listenWhen: (previous, current) => previous != current, // Default, optional
-  callListenerOnInit: false, // Default, optional
-  listener: (context, state) {
-    // Can execute side effects here
-  },
-  rebuildWhen: (previous, current) => previous != current, // Default, optional
-  builder: (context, state, child) {
-    return Text('Count: $state');
-  },
-  child: YourStaticWidget(), // Optional, won't be rebuilt
-);
-```
-
----
-
-### Multi-State Widgets
-
-The `.multi` constructors let you combine multiple listenables into a single,
-type-safe state. They are available on `StateListener`, `StateBuilder`, and
-`StateConsumer`.
-
-<p>
-  <img
-    src="https://github.com/user-attachments/assets/f67ebb34-9435-4c43-9ed1-6c2e93df631a"
-    width="338"
-    height="270"
-    alt="Multi State Widgets Demo"
-  />
-</p>
-
-#### How it works
-
-Each `.multi` constructor accepts a `listenables` callback. Use `.watch` to
-subscribe to the listenable's state. The callback can return any Dart type,
-including records, lists, or custom objects.
-
-```dart
-StateBuilder.multi(
-  listenables: () => (
-    user: userNotifier.watch,
-    cart: cartNotifier.watch,
-  ), // Returns a record
-  builder: (context, state, child) {
-    return Text('${state.user.name}: ${state.cart.length}');
-  },
-);
-```
-#### Using Provider
-
-You can also resolve notifiers from the widget tree inside the
-`listenables` callback using `of<T>().watch`.
-
-```dart
-StateBuilder.multi(
-  listenables: () => (
-    user: of<UserNotifier>().watch,
-    settings: of<SettingsNotifier>().watch,
+StateBuilder.combine(
+  source: (context) => (
+    user: context.source<UserNotifier>().watch,
+    cart: context.source<CartNotifier>().watch,
   ),
-  builder: (context, state, child) {
-    return Text('${state.user.name}: ${state.settings.theme}');
-  },
+  builder: (context, state, child) =>
+      Text('${state.user.name}: ${state.cart.length} items'),
 );
 ```
 
-### WatchBuilder
-
-`WatchBuilder` provides a simple way to listen to one or more listenables.
-It automatically rebuilds the UI whenever a listenable accessed through
-`.watch` inside its builder changes.
-
-```dart
-WatchBuilder(
-  builder: (context, child) {
-    final user = userNotifier.watch; // Stable, locally owned notifier.
-    final settings = of<SettingsNotifier>().watch; // Provider-managed notifier.
-
-    return Text('${user.name}: ${settings.theme}');
-  },
-);
-```
-
-> **Important:** When you own a notifier and its instance remains stable,
-> passing it directly is perfectly fine. However, when a notifier is supplied
-> by the `provider` package and may be replaced, prefer resolving it through
-> `.of` or `of<T>().watch`. This allows ProviderKit widgets to follow provider
-> updates and listen to the newly supplied notifier, such as when using
-> `ProxyProvider`.
+`WatchBuilder` works the same way, inside its builder.
 
 ---
 
-Now that we've covered the core state-management building blocks, let's move
-on to ProviderKit's higher-level features for handling common application
-workflows.
+## Async state
 
-## ViewState
+<!-- #include async_state:async-state -->
 
-`ViewState<T>` represents the different states of data displayed by a view:
+`AsyncState<T>` represents the different states of asynchronous data:
 
-- `InitialState` — the initial state of a view.
-- `LoadingState` — data is being loaded.
-- `DataState<T>` — data has been loaded successfully.
-- `EmptyState` — the result contains no data.
-- `ErrorState` — an error occurred while loading data.
+- `AsyncInitial` — no work has been requested yet.
+- `AsyncLoading` — work is in progress, with an optional `message` and `progress`.
+- `AsyncData<T>` — the latest successful value.
+- `AsyncError` — the latest failure, with the original `error`, its `stackTrace`, user-facing `errorInfo`, and an optional `onRetry` callback.
 
-It is particularly useful for managing data displayed by a view, such as data loaded from a server or local storage, where the UI needs to represent different stages of the data lifecycle.
+States are immutable and compare by value. `AsyncState<T>` also provides `data` and `dataOrNull` getters, and `isInitial`, `isLoading`, `isData`, and `isError` checks.
+
+See [AsyncState](https://pub.dev/packages/async_state#asyncstate) in the async_state documentation for details.
+
+<!-- #endinclude -->
+
+### FutureNotifier
+
+`FutureNotifier<T>` manages asynchronous data loading through a `Future`. Override `build()` to provide the data, and the notifier manages the corresponding `AsyncState` transitions.
+
+```dart
+class ProductsNotifier extends FutureNotifier<List<Product>> {
+  ProductsNotifier(this.repository);
+
+  final ProductRepository repository;
+
+  @override
+  Future<List<Product>> build() => repository.fetchProducts();
+}
+```
+
+### StreamNotifier
+
+`StreamNotifier<T>` manages continuous data updates through a `Stream`. Override `build()` to provide the stream, and the notifier manages the subscription and the corresponding `AsyncState` transitions.
+
+```dart
+class MessagesNotifier extends StreamNotifier<List<Message>> {
+  MessagesNotifier(this.chat);
+
+  final ChatRepository chat;
+
+  @override
+  Stream<List<Message>> build() => chat.watchMessages();
+}
+```
+
+Both notifiers start loading as soon as they are created, and accept the following constructor options:
+
+`initialState` (default: `AsyncLoading`) · `startInitialBuild` (default: `true`) · `loadingMessage` (default: `null`)
+
+Set `startInitialBuild` to `false` to start in `AsyncInitial` and load once you call `startBuild()`.
+
+### Refresh and rebuild
+
+Use `refresh()` to rerun `build()` with the same inputs, for example for pull to refresh. Use `rebuild()` when an input that determines the result changes, such as a search query or a filter.
+
+When the current state is `AsyncData`, `refresh()` keeps the existing data visible while loading. `rebuild()` shows the loading state until the new result arrives, because the existing data belongs to the previous inputs. To keep the previous results visible instead, see [Showing the previous data](https://github.com/RAMb002/state_kit/blob/main/packages/change_notifier_kit/doc/in_depth.md#showing-the-previous-data).
+
+```dart
+class SearchNotifier extends FutureNotifier<List<Product>> {
+  SearchNotifier(this.repository);
+
+  final ProductRepository repository;
+  String _query = '';
+
+  @override
+  Future<List<Product>> build() => repository.search(_query);
+
+  void search(String query) {
+    _query = query;
+    rebuild();
+  }
+}
+```
+
+Use `invalidate()` to load the data again after a change, such as saving a product. It keeps the existing data visible like `refresh()`, but replaces a build that is already running, because that build may have read the data before the change:
+
+```dart
+Future<void> addProduct(Product product) async {
+  await repository.addProduct(product);
+  await invalidate();
+}
+```
+
+Use `stopBuild()` to stop loading and `startBuild()` to start it again, for example to stop listening to a stream while the app is in the background. See [Reloading](https://github.com/RAMb002/state_kit/blob/main/packages/change_notifier_kit/doc/in_depth.md#reloading) for details.
+
+> **Outdated builds:** The results of outdated builds are ignored automatically, so a slow response never overwrites newer state. To cancel an outdated request, see [Outdated work](https://github.com/RAMb002/state_kit/blob/main/packages/change_notifier_kit/doc/in_depth.md#outdated-work).
+
+Inside the notifier, use these helpers to update the current state:
+
+`setInitial()` · `setLoading()` · `setData(data)` · `setError(error, stackTrace)`
+
+Use `ensureLoaded()` when a method needs the data. It returns the current data, and loads it first when there is none:
+
+```dart
+Future<void> checkout() async {
+  final Cart cart = await ensureLoaded();
+  await repository.placeOrder(cart);
+}
+```
+
+### Error handling
+
+When a build fails, the notifier publishes an `AsyncError` with a retry callback. If the notifier already has data, for example during a refresh, the data is kept, so a failed refresh does not hide what is on screen.
+
+Besides the original error and stack trace, `AsyncError` contains an `ErrorInfo` object with user-facing details, such as a message and an error code. This allows your UI to display `errorInfo.message` without needing to understand individual exception types. The message is created by the `errorInfoMapper` set through the [configuration](#configuration).
+
+To react to errors inside the notifier, override `onError`. See [Error handling](https://github.com/RAMb002/state_kit/blob/main/packages/change_notifier_kit/doc/in_depth.md#error-handling) for details.
+
+### AsyncStateNotifier
+
+`AsyncStateNotifier<T>` is a base class for managing an `AsyncState<T>` yourself. Extend it when you want to control the state transitions directly.
+
+```dart
+class ProfileNotifier extends AsyncStateNotifier<Profile> {
+  ProfileNotifier(this.repository) : super(const AsyncInitial());
+
+  final ProfileRepository repository;
+
+  Future<void> load() async {
+    state = const AsyncLoading();
+    try {
+      state = AsyncData(await repository.fetchProfile());
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
+  }
+}
+```
+
+For common asynchronous workflows, use `FutureNotifier` or `StreamNotifier`, which manage these transitions automatically.
+
+### Async state widgets
+
+<!-- #include state_widgets:async-state-widgets -->
+
+Async state widgets work with notifiers that hold an `AsyncState`, and show a dedicated UI for each of its states.
 
 <p>
   <img
     src="https://github.com/user-attachments/assets/0a8736e6-56c3-4c8d-9774-5a67a9954396"
-     width="325.5"
-     height="262.5"
-    alt="View State Widgets Demo"
+    width="325.5"
+    height="262.5"
+    alt="Async State Widgets Demo"
   />
 </p>
 
-`ViewState<T>` also provides `data` and `dataOrNull` getters to access the data contained in a `DataState`.
+There are three async state widgets:
 
-### Handling ViewState
+- `AsyncStateBuilder` — builds the UI for the current state.
+- `AsyncStateListener` — performs side effects when a state is reached.
+- `AsyncStateConsumer` — combines listening and building in one widget.
 
-`ViewState<T>` provides `when()`, `maybeWhen()`, `whenOrNull()`, `map()`, `maybeMap()`, and `mapOrNull()` to handle its different states without manually checking their types.
+Each state has its own builder, and only `dataBuilder` is required. The other states show the app's default widgets.
 
-Use `when()` to handle every state and access its values:
+See [Async state widgets](https://pub.dev/packages/state_widgets#async-state-widgets) in the state_widgets documentation for details.
+
+<!-- #endinclude -->
+
+Look up the async notifier with `context.source`:
 
 ```dart
-state.when(
-  initialState: () => ...,
-  loadingState: (message, progress) => ...,
-  dataState: (data) => ...,
-  emptyState: (message, onRefresh) => ...,
-  errorState: (errorInfo, error, stackTrace, onRetry) => ...,
+AsyncStateBuilder(
+  source: (context) => context.source<ProductsNotifier>(),
+  dataBuilder: (context, products, child) => ProductList(products),
 );
 ```
 
-Use `map()` when you need to handle the concrete state objects instead. The `maybe` and `OrNull` variants let you handle only the states you need.
+The retry and reload buttons always act on the notifier that the widget currently shows, including after a provider replaces it.
 
-## ViewStateNotifier
+### Default widgets
 
-`ViewStateNotifier<T>` is a base class for manually managing a `ViewState<T>`. Extend it when you want to control state transitions yourself.
+<!-- #include state_widgets:default-widgets -->
 
-```dart
-class ProductsNotifier extends ViewStateNotifier<List<Product>> {
-  ProductsNotifier(this._repository) : super(const InitialState());
-
-  final ProductRepository _repository;
-
-  Future<void> loadProducts() async {
-    state = const LoadingState();
-
-    try {
-      final products = await _repository.fetchProducts();
-
-      if (products.isEmpty) {
-        state = const EmptyState();
-      } else {
-        state = DataState(products);
-      }
-    } catch (error, stackTrace) {
-      state = ErrorState(error, stackTrace);
-    }
-  }
-}
-```
-
-For common asynchronous workflows, use `FutureNotifier` or `StreamNotifier`, which manage the corresponding `ViewState` transitions automatically.
-
-## FutureNotifier
-
-`FutureNotifier<T>` manages asynchronous data loading through a `Future`. Override `build()` to provide the data, and ProviderKit automatically manages the corresponding `ViewState` transitions.
+Most screens show the same loading indicator, error message, and empty view. `AsyncStateWidgetDefaults` configures these widgets once for the whole app. Place it above your app:
 
 ```dart
-class ProductsNotifier extends FutureNotifier<List<Product>> {
-  ProductsNotifier(this._repository);
-
-  final ProductRepository _repository;
-
-  @override
-  Future<List<Product>> build() {
-    return _repository.fetchProducts();
-  }
-}
-```
-
-## StreamNotifier
-
-`StreamNotifier<T>` manages continuous data updates through a `Stream`. Override `build()` to provide the stream, and ProviderKit manages the subscription and corresponding `ViewState` transitions.
-
-```dart
-class MessagesNotifier extends StreamNotifier<List<Message>> {
-  MessagesNotifier(this._repository);
-
-  final MessageRepository _repository;
-
-  @override
-  Stream<List<Message>> build() {
-    return _repository.watchMessages();
-  }
-}
-```
-
-## Shared Async Notifier Features
-
-Both `FutureNotifier` and `StreamNotifier` share the following features.
-
-### Both notifiers constructor options
-
-`initialState` (default: `LoadingState`) · `startInitialBuild` (default: `true`) · `enableEmptyState` (default: `true`) · `loadingMessage` (default: `null`) · `emptyMessage` (default: `null`).
-
-By default, the initial state is `LoadingState`. Set `startInitialBuild` to `false` to start manually using `refresh()` or `rebuild()`. Set `enableEmptyState` to `false` to represent empty `Iterable` results as `DataState`.
-
-### Refresh and rebuild
-
-Use `refresh()` to rerun the current `build()` with the same inputs. Use `rebuild()` when an input that determines the result changes, such as a search query, or filter.
-
-When the current state is `DataState`, `refresh()` keeps the existing data visible while loading. The new result replaces it when available, and if the refresh fails, the existing data is preserved.
-
-```dart
-await refresh();
-await rebuild();
-```
-
-### Invalidate the current build
-
-Use `invalidateBuild()` to invalidate the current `build()` execution without starting a replacement or changing the current state.
-
-```dart
-invalidateBuild();
-```
-
-> **Outdated builds:** ProviderKit automatically protects against outdated builds. When `refresh()` or `rebuild()` starts a new build, subsequent state updates and results from the previous build are ignored. This prevents older builds from overwriting newer state.
-
-For asynchronous tasks outside `build()`, use `checkStaleness()` to ensure their results are still relevant before applying them to the current state.
-
-For example, `loadNextPage()` may still be running when `rebuild()` starts a new build. If the page request completes afterward, its result is considered stale and must not be appended to the current `DataState`.
-
-```dart
-Future<void> loadNextPage() async {
-  final isOperationStale = checkStaleness();
-
-  final products = await _repository.fetchNextPage();
-
-  if (isOperationStale()) return;
-
-  state = DataState([...state.data, ...products]);
-}
-```
-
-The captured staleness check returns `true` after a refresh, rebuild, build invalidation, or disposal. It does not cancel the underlying asynchronous task.
-
-### State setters
-
-Use these helpers to update the current `ViewState`:
-
-`setInitial()` · `setLoading()` · `setData(data)` · `setEmpty()` · `setError(error, stackTrace)`
-
-ProviderKit automatically applies configured messages, maps error information, and attaches the appropriate refresh or retry callbacks to empty and error states.
-
-### Error handling
-
-When an asynchronous build fails, ProviderKit creates an `ErrorState`. Besides the original error and stack trace, `ErrorState` contains an `ErrorInfo` object with user-facing error details, such as a message and error code.
-
-This allows your UI to display a meaningful error through `errorInfo.message` without needing to understand individual exception types.
-ProviderKit uses `ErrorInfoMapper` to convert the original error and stack trace into `ErrorInfo`.
-Configure it once at application startup
-
-```dart
-void main() {
-  ProviderKit.configure(
-    errorInfoMapper: (error, stackTrace) {
-      if (error is AuthException) {
-        return const ErrorInfo(
-          message: 'Authentication failed.',
-          code: 'authentication_failed',
-        );
-      }
-
-      return ErrorInfo(message: error.toString());
-    },
-  );
-
-  runApp(const MyApp());
-}
-```
-
-Configuring `ErrorInfoMapper` is optional. If omitted, ProviderKit uses `error.toString()` as the default error message.
-
-## View State Widgets
-
-View State Widgets work with `ViewState<T>` and automatically respond to changes between `InitialState`, `LoadingState`, `DataState`, `EmptyState`, and `ErrorState`.
-
-They work with `ViewStateNotifier`, `FutureNotifier`, and `StreamNotifier`.
-
-ProviderKit provides three widgets:
-
-- `ViewStateBuilder` — builds the UI based on the current state.
-- `ViewStateListener` — listens for state changes and performs side effects without rebuilding the UI.
-- `ViewStateConsumer` — combines listening and building in one widget.
-
-Each widget supports direct listenable access, `.of` for context-based
-resolution, and `.multi` for combining multiple listenables.
-
-### ViewStateBuilder
-
-Use `ViewStateBuilder` to build the UI based on the current state.
-
-```dart
-ViewStateBuilder.of<ProductsNotifier, List<Product>>(
-  dataBuilder: (context, products, _) => ProductsList(products: products),
+AsyncStateWidgetDefaults(
+  loadingBuilder: (context, details, isSliver) =>
+      AppLoader(message: details.message, progress: details.progress),
+  errorBuilder: (context, details, isSliver) =>
+      AppError(message: details.message, onRetry: details.onRetry),
+  emptyBuilder: (context, onReload, isSliver) =>
+      AppEmpty(onReload: onReload),
+  child: const MyApp(),
 );
 ```
 
-You can customize the UI for individual states using `initialBuilder`,
-`loadingBuilder`, `emptyBuilder`, and `errorBuilder`.
+See [Default widgets](https://pub.dev/packages/state_widgets#default-widgets) in the state_widgets documentation for details.
 
-### ViewStateListener
-
-Use `ViewStateListener` to perform side effects when a specific state is reached.
-
-```dart
-ViewStateListener.of<ProductsNotifier, List<Product>>(
-  dataStateListener: (context, products) {
-    showToast('${products.length} products loaded');
-  },
-  child: const ProductsView(),
-);
-```
-You can listen for individual states using `initialStateListener`,
-`loadingStateListener`, `emptyStateListener`, and `errorStateListener`.
-
-### ViewStateConsumer
-
-Use `ViewStateConsumer` when you need both state-specific side effects and UI rebuilding.
-
-```dart
-ViewStateConsumer.of<ProductsNotifier, List<Product>>(
-  dataStateListener: (context, products) {
-    showToast('${products.length} products loaded');
-  },
-  dataBuilder: (context, products, _) => ProductsList(products: products),
-);
-```
-It also supports the optional state-specific listeners and builders available
-on `ViewStateListener` and `ViewStateBuilder`.
-
-### ViewStateWidgetsProvider
-
-`ViewStateWidgetsProvider` lets you configure default widgets for initial, loading, empty, and error states once and reuse them throughout the widget tree.
-These defaults are automatically used by View State Builders and Consumers whenever a corresponding custom builder isn't provided.
-
-For app-wide defaults, wrap your `MaterialApp` with `ViewStateWidgetsProvider`. It must be available above the View State Widgets that rely on these defaults.
-
-```dart
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ViewStateWidgetsProvider(
-      initialStateBuilder: (_, isSliver) =>
-          MyInitialWidget(isSliver),
-      loadingStateBuilder: (_, details, isSliver) =>
-          MyLoadingWidget(message: details.message),
-      emptyStateBuilder: (_, details, isSliver) =>
-          MyEmptyWidget(message: details.message),
-      errorStateBuilder: (_, details, isSliver) =>
-          MyErrorWidget(message: details.message),
-
-      // Example localization with easy_localization
-      messageResolver: (context, message) => context.tr(message),
-
-      child: const MaterialApp(),
-    );
-  }
-}
-```
-The `messageResolver` localizes messages from `ErrorInfoMapper` (`ErrorInfo.message`) and messages configured through `LoadingState.message` and `EmptyState.message`. View State Widgets resolve these messages before passing them to the corresponding state builders or listeners.
-
-#### Scoped overrides
-
-Use `ViewStateWidgetsProvider.override` to customize specific state widgets for a subtree. Unspecified builders inherit their parent's configuration.
-
-```dart
-ViewStateWidgetsProvider.override(
-  context: context,
-  loadingStateBuilder: (_, details, isSliver) {
-    const widget = ProfileSkeletonLoader();
-    return isSliver ? SliverToBoxAdapter(child: widget) : widget;
-  },
-  child: const ProfileView(),
-);
-```
-
-
-### Multi-View State Widgets
-
-The `.multi` constructors let you combine the `ViewState` of multiple notifiers and treat them as a single `ViewState`. The combined view state is then used to determine which state-specific `builder` or `listener` is called. They are available on `ViewStateBuilder`, `ViewStateListener`, and `ViewStateConsumer`.
-
-
-<p>
-  <img
-    src="https://github.com/user-attachments/assets/2cdc892c-190c-4c7d-b61f-2d181ee63b63"
-     width="630"
-     height="240"
-    alt="Multi View State Widgets Demo"
-  />
-</p>
-
-#### Combined state priority
-
-When combining multiple `ViewState` values, ProviderKit uses the following priority:
-
-**`ErrorState` → `InitialState` → `LoadingState` → `EmptyState` → `DataState`**
-
-- **ErrorState:** Used when any notifier is in an error state. The first error provides the error details, while retry callbacks from all retryable errors are combined.
-- **InitialState:** Used when no errors exist and at least one notifier is in initial state.
-- **LoadingState:** Used when no errors or initial states exist and at least one notifier is in loading state. The first loading state provides the message, and available progress values are combined.
-- **EmptyState:** Used when no higher-priority state exists and at least one notifier is empty. The first empty state provides its details.
-- **DataState:** Used only when all listenables contain data. Their values are combined into a single typed state.
-
-> If one listenable is in `EmptyState` while others contain data, the combined state is `EmptyState`. Set `enableEmptyState: false` on the corresponding async notifier when you want an empty collection to remain `DataState`.
-
-#### Combining multiple view states
-
-```dart
-ViewStateBuilder.multi(
-  listenables: () => (
-    movie: of<MovieNotifier>().watch,
-    similarMovies: of<SimilarMoviesNotifier>().watch,
-    trailers: trailersNotifier.watch,
-  ),
-  dataBuilder: (context, state, child) {
-    return MovieDetailsView(
-      movie: state.movie.data,
-      similarMovies: state.similarMovies.data,
-      trailers: state.trailers.data,
-    );
-  },
-);
-```
-
-For `ViewStateBuilder.multi` and `ViewStateConsumer.multi`, the default widgets configured through `ViewStateWidgetsProvider` are used for states without custom builders. You can override them using the corresponding state builders.
-
-
-## Cache Mixins
-
-ProviderKit provides two cache mixins for retaining and restoring `ViewState` data.
-
-### ExViewStateCacheMixin
-
-It automatically keeps track of the most recent state of each `ViewState` type as the notifier's state changes. No manual caching is required.
-
-```dart
-class ProductsNotifier extends ViewStateNotifier<List<Product>>
-    with ExViewStateCacheMixin {
-}
-```
-
-Access the cached states through `exInitialState`, `exLoadingState`, `exDataState`, `exEmptyState`, and `exErrorState`. Use `exDataStateObject` to access the cached `DataState` object.
-
-Call `clearCache()` to clear all cached states.
-
-### DataStateCacheMixin
-
-`DataStateCacheMixin<T>` lets you cache a `DataState<T>` so you can temporarily modify the current data and restore the original data later.
-
-This is useful for operations such as filtering, searching, or locally modifying data.
-
-```dart
-class ProductsNotifier extends FutureNotifier<List<Product>>
-    with DataStateCacheMixin {
-  ProductsNotifier(this._repository);
-
-  final ProductRepository _repository;
-
-  @override
-  Future<List<Product>> build() async {
-    final products = await _repository.fetchProducts();
-
-    cacheDataState(DataState(products));
-    return products;
-  }
-
-  void clearFilter() {
-    final cachedState = cachedDataState;
-
-    if (cachedState != null) {
-      state = cachedState;
-      clearDataStateCache();
-    }
-  }
-}
-```
-
-Use `cacheDataState()` to save a `DataState` for later restoration. Access the cached state through `cachedDataState`, or just its data through `cachedData`. Call `clearDataStateCache()` when you no longer need the cached value.
+<!-- #endinclude -->
 
 ---
 
-## Mutation
+## Mutations
+
+<!-- #include mutations:mutation -->
 
 `Mutation<T>` manages the state of asynchronous operations such as signing in, submitting forms, or updating data. It exposes idle, loading, success, and error states so the UI can react to each operation.
 
@@ -683,23 +384,176 @@ Use `cacheDataState()` to save a `DataState` for later restoration. Access the c
   />
 </p>
 
+Its state is a `MutationState<T>`:
 
-### Global configuration
+- `MutationIdle` — nothing has run yet, or the mutation was reset.
+- `MutationLoading` — the operation is running.
+- `MutationSuccess<T>` — the latest operation succeeded, with its `data`.
+- `MutationError` — the latest operation failed, with the original `error`, its `stackTrace`, and user-facing `errorInfo`.
 
-You can optionally configure the default concurrency policy and error mapping once at application startup:
+```text
+           ┌──→ Success
+Idle → Loading
+           └──→ Error
+```
+
+See [Mutation](https://pub.dev/packages/mutations#mutation) in the mutations documentation for details.
+
+<!-- #endinclude -->
+
+Create a mutation in your notifier, and dispose it together with the notifier:
+
+```dart
+class AuthNotifier extends ChangeNotifier {
+  final Mutation<User> signIn = Mutation();
+
+  Future<MutationResult<User>> signInWith(String email, String password) {
+    return signIn.run(() => api.signIn(email, password));
+  }
+
+  @override
+  void dispose() {
+    signIn.dispose();
+    super.dispose();
+  }
+}
+```
+
+To have the mutation disposed automatically, create it as a [resource](#automatic-resource-disposal).
+
+A mutation works with every state widget. Return it from the provided notifier:
+
+```dart
+StateBuilder(
+  source: (context) => context.source<AuthNotifier>().signIn,
+  builder: (context, state, child) => state.when(
+    idle: () => const Text('Sign in'),
+    loading: () => const CircularProgressIndicator(),
+    success: (user) => Text('Welcome, ${user.name}'),
+    error: (errorInfo, error, stackTrace) => Text(errorInfo.message),
+  ),
+);
+```
+
+The widget listens to the mutation, not to the notifier, so it rebuilds only when the state of the mutation changes.
+
+`run()` also returns a `MutationResult` describing the outcome of that specific execution, for example to navigate after a successful sign-in. See [Handling execution results](https://pub.dev/packages/mutations#handling-execution-results) in the mutations documentation for details.
+
+### MutationGroup
+
+<!-- #include mutations:mutation-group -->
+
+`MutationGroup<T>` keeps an independent `Mutation` for each key. Use it when the same operation runs for many items, such as a delete button on every todo, so that deleting one todo does not show every button as loading.
+
+<p>
+  <img
+    src="https://github.com/user-attachments/assets/06c6d0d3-e764-4b2c-b546-4ed0460cc8fa"
+    width="213" height="261"
+    alt="MutationGroup demo"
+  />
+</p>
+
+See [MutationGroup](https://pub.dev/packages/mutations#mutationgroup) in the mutations documentation for details.
+
+<!-- #endinclude -->
+
+Call the group with a key to get the mutation of that key, then run it:
+
+```dart
+final MutationGroup<void> deleteTodo = MutationGroup();
+
+deleteTodo(todo.id).run(() => api.deleteTodo(todo.id));
+```
+
+Dispose the group together with the notifier, just like a mutation: `deleteTodo.dispose()`.
+
+---
+
+## Automatic resource disposal
+
+Every notifier of provider_kit automatically disposes the resources it creates when it is disposed, so you do not need to override `dispose()` for each `StateField`, mutation, or debouncer.
+
+Declare the resources with `late final`:
+
+```dart
+class NoteNotifier extends StateNotifier<String> {
+  NoteNotifier(this.repository) : super('');
+
+  final NoteRepository repository;
+
+  late final Mutation<void> saveMutation = mutation();
+  late final Debounce saveDebounce = debounce(
+    duration: const Duration(seconds: 1),
+  );
+
+  void edit(String note) {
+    state = note;
+    saveDebounce.run(() => saveMutation.run(() => repository.save(note)));
+  }
+}
+```
+
+The following resources are available:
+
+- `stateField()` — creates a `StateField`.
+- `mutation()` — creates a `Mutation`.
+- `mutationGroup()` — creates a `MutationGroup`.
+- `futureTask()` and `streamTask()` — create a task that loads an `AsyncState` that is part of a larger state.
+- `debounce()` and `throttle()` — create a `Debounce` or a `Throttle` from [rate_kit](https://pub.dev/packages/rate_kit).
+
+A task loads nothing until it is started, for example with `startBuild()` in the constructor, as shown in [Single state object](#single-state-object).
+
+The same methods are available outside these notifiers:
+
+- `ResourceNotifier` — a `ChangeNotifier` without a state, for classes that only need resources.
+- `NotifierResourcesMixin` — adds the methods to a `ChangeNotifier` that extends another class.
+- `StateResourcesMixin` — adds the methods to the `State` of a `StatefulWidget`:
+
+```dart
+class _SearchPageState extends State<SearchPage>
+    with StateResourcesMixin<SearchPage> {
+  late final StateField<String> query = stateField('');
+}
+```
+
+### Debounce and throttle
+
+For simple debounced or throttled operations, use `debounceRun()` and `throttleRun()` instead of creating dedicated instances:
+
+```dart
+debounceRun(() => search(query));
+
+throttleRun(() => submit(), key: 'submit');
+```
+
+Each notifier keeps one shared `Debounce` and one shared `Throttle`, created on first use. Calls without a key share the same operation, while calls with different keys run independently.
+
+To configure options such as a custom duration, create your own instances with `debounce()` and `throttle()`. See [Debounce](https://pub.dev/packages/rate_kit#debounce) and [Throttle](https://pub.dev/packages/rate_kit#throttle) in the rate_kit documentation for details.
+
+### Disposing your own objects
+
+Use `disposeWith(this)` to dispose an object together with the notifier or the `State` that creates it. It works with every `ChangeNotifier`, including Flutter's controllers, as well as with tasks, mutations, stream subscriptions, and timers:
+
+```dart
+late final TextEditingController query =
+    TextEditingController().disposeWith(this);
+```
+
+---
+
+## Configuration
+
+Configuration is optional. When needed, call `ProviderKit.configure` once at application startup:
 
 ```dart
 void main() {
   ProviderKit.configure(
+    observer: const DebugNotifierObserver(),
     mutationConcurrency: MutationConcurrency.ignoreIfBusy,
     errorInfoMapper: (error, stackTrace) {
       if (error is AuthException) {
-        return const ErrorInfo(
-          message: 'Authentication failed.',
-          code: 'authentication_failed',
-        );
+        return ErrorInfo(message: error.message, code: error.code);
       }
-
       return ErrorInfo(message: error.toString());
     },
   );
@@ -708,383 +562,124 @@ void main() {
 }
 ```
 
-The default concurrency policy is `parallel` when not configured. The configured `ErrorInfoMapper` is also used to create consistent error information for failed mutations.
+- `errorInfoMapper` — converts errors into the `ErrorInfo` of every `AsyncError` and `MutationError`. If omitted, `error.toString()` is used as the message.
+- `observer` — receives the events of every notifier and mutation. See [Observing notifiers](#observing-notifiers).
+- `mutationConcurrency` — the concurrency policy of mutations that do not set their own. The default is `parallel`.
 
+> **Note:** `ProviderKit.configure` is equivalent to `ChangeNotifierKit.configure`, and also configures async_state and mutations. Call only one of these configuration functions.
 
-A mutation progresses through four states:
-`MutationIdle` → `MutationLoading` → `MutationSuccess` or `MutationError`.
+## Observing notifiers
 
+`StateObserver` lets you monitor the lifecycle and state changes of every notifier and mutation. It is useful for debugging, logging, analytics, and other application-wide monitoring.
 
-### Basic usage
-
-Create a mutation in the class that owns the operation and reuse the same instance:
+Use `DebugNotifierObserver` during development. It uses `debugPrint` to log the creation, state changes, errors, and disposal of every notifier and mutation:
 
 ```dart
-class AuthNotifier extends ChangeNotifier {
-  final signInMutation = Mutation<User>();
+ProviderKit.configure(observer: const DebugNotifierObserver());
+```
 
-  Future<MutationResult<User>> signIn(
-    String email,
-    String password,
-  ) {
-    return signInMutation.run(
-      () => Api.signIn(email, password),
-    );
-  }
+For custom logging or analytics, extend `StateObserver` and override `onCreate`, `onChange`, `onError`, or `onDispose`:
 
+```dart
+class AnalyticsObserver extends StateObserver {
   @override
-  void dispose() {
-    signInMutation.dispose();
-    super.dispose();
+  void onError(StateSource<Object?> source, Object error, StackTrace stackTrace) {
+    super.onError(source, error, stackTrace);
+    crashReporter.record(error, stackTrace);
   }
 }
 ```
 
-### Listening to mutation state
+## Single state object
 
-When a `Mutation` is owned by a notifier and exposed through a provider, use `StateBuilder.select` to retrieve and observe it.
-
-The `selector` callback receives the provided notifier and returns the nested `Mutation` to observe. ProviderKit automatically subscribes to the selected mutation and reevaluates the selector when the provider notifies its dependents, allowing it to follow a replacement mutation.
+A single state object holds everything a screen shows in one immutable state, such as its filters and its loaded data. Add the asynchronous data to that state as an `AsyncState`, and load it with a `futureTask` or `streamTask` [resource](#automatic-resource-disposal):
 
 ```dart
-StateBuilder.select<AuthNotifier, MutationState<User>>(
-  selector: (auth) => auth.signInMutation,
-  builder: (context, state, child) {
-    return state.when(
-      idle: () => const Text('Sign in'),
-      loading: () => const CircularProgressIndicator(),
-      success: (user) => Text('Welcome, ${user.name}'),
-      error: (errorInfo, error, stackTrace) =>
-          Text(errorInfo.message),
-    );
-  },
-);
-```
+typedef ProductFilters = ({String query, Category? category});
 
-`selector` selects the mutation from the current provider instance. This is useful when the provider can be replaced, such as with `ProxyProvider`, because the widget can follow the newly supplied mutation instead of retaining a reference to the previous instance.
+typedef ProductsState = ({
+  ProductFilters filters,
+  AsyncState<List<Product>> products,
+});
 
-When you own a stable mutation instance, passing it directly through `listenable` is also fine.
-
-### Handling execution results
-
-`run()` returns a `MutationResult<T>` describing the outcome of that specific execution:
-
-- `MutationSucceeded<T>` — contains the returned data.
-- `MutationErrored<T>` — contains the error, stack trace, and mapped `ErrorInfo`.
-- `MutationIgnored<T>` — indicates that the execution was ignored.
-
-Use `result.when()` to handle each outcome:
-
-```dart
-final result = await authNotifier.signIn(email, password);
-
-result.when(
-  succeeded: (user) {
-    // Continue after successful sign-in.
-  },
-  errored: (errorInfo, error, stackTrace) {
-    showToast(errorInfo.message);
-  },
-  ignored: (reason) {
-    // No action needed.
-  },
-);
-```
-
-Errors thrown by the mutation action are returned as `MutationErrored` rather than being rethrown.. You can also provide optional `onSuccess` and `onError` callbacks to `run()`.
-
-Use `MutationState` to observe the current mutation state reactively, and `MutationResult` to handle the outcome of a particular execution.
-
-### Execution concurrency
-
-Mutations support four concurrency policies:
-
-- `parallel` — allows concurrent executions.
-- `latestOnly` — only the latest execution can publish its outcome.
-- `ignoreIfBusy` — ignores new executions while one is running.
-- `queue` — executes requests sequentially in FIFO order.
-
-The default is `parallel`. You can override it for an individual mutation:
-
-```dart
-final signInMutation = Mutation<User>(
-  concurrency: MutationConcurrency.ignoreIfBusy,
-);
-```
-
-### Reset and disposal
-
-Call `reset()` to return the mutation to `MutationIdle` and invalidate active, uncommitted and queued executions.
-
-```dart
-signInMutation.reset();
-```
-
-Resetting doesn't cancel the underlying asynchronous operations; their invalidated outcomes are ignored.
-Dispose the mutation when its owning notifier is disposed. A disposed mutation cannot be used again.
-
-```dart
-signInMutation.dispose();
-```
-## MutationGroup
-
-`MutationGroup<T>` manages multiple independent mutations using unique keys. It is particularly useful for lists where each item needs its own mutation state, such as deleting individual items.
-
-<p>
-  <img
-    src="https://github.com/user-attachments/assets/06c6d0d3-e764-4b2c-b546-4ed0460cc8fa"
-    width="213" height="261"
-    alt="Mutation Demo"
-  />
-</p>
-
-### Basic usage
-
-Create a group and retrieve a mutation using an item's key:
-
-```dart
-final deleteTodo = MutationGroup<void>(
-  concurrency: MutationConcurrency.ignoreIfBusy,
-);
-
-final mutation = deleteTodo(todo.id);
-
-await mutation.run(
-  () => Api.deleteTodo(todo.id),
-);
-```
-
-Each key maintains its own `Mutation` instance and state. Repeated lookups for the same key return the same cached instance while it remains available.
-
-### Automatic disposal
-
-Keyed mutations are automatically disposed when they have no listeners and no pending executions. Loading mutations remain alive until their executions finish.
-
-Use `keepAliveStates` to retain completed success or error states when needed.
-
-```dart
-final deleteTodo = MutationGroup<void>(
-  keepAliveStates: {
-    KeepAliveState.success,
-    KeepAliveState.error,
-  },
-);
-```
-
-Dispose the group when its owning notifier is disposed:
-
-```dart
-deleteTodo.dispose();
-```
-
----
-
-## StateField
-
-`StateField<T>` is a lightweight reactive field for managing supporting state independently from a notifier's main state.
-It is useful for keeping values such as search queries, filters, sorting options, and UI preferences separate from the main data state.
-
-For example, a products notifier can keep its query configuration in a
-`StateField` while `FutureNotifier` manages the loaded products:
-
-```dart
-class ProductsNotifier extends FutureNotifier<List<Product>> {
-  ProductsNotifier(this._repository);
-
-  final ProductRepository _repository;
-
-  final query = StateField(const ProductSearchQuery());
-
-  @override
-  Future<List<Product>> build() {
-    return _repository.fetchItems(query.state);
+class ProductsNotifier extends StateNotifier<ProductsState> {
+  ProductsNotifier(this.repository)
+    : super((filters: (query: '', category: null), products: AsyncLoading())) {
+    _products.startBuild();
   }
 
-  Future<void> updateQuery(ProductSearchQuery value) async {
-    query.state = value;
-    await rebuild();
-  }
+  final ProductRepository repository;
 
-  @override
-  void dispose() {
-    query.dispose();
-    super.dispose();
-  }
+  late final FutureTask<List<Product>> _products = futureTask(
+    build: repository.fetchProducts,
+    getState: () => state.products,
+    setState: (products) =>
+        state = (filters: state.filters, products: products),
+  );
+
+  /// Lets views reload the products, without publishing or disposing.
+  AsyncOperations get productsTask => _products;
 }
 ```
 
-Each `StateField` can be observed independently using ProviderKit state widgets:
+Creating a task loads nothing. Call `startBuild()` in the constructor, or in `initState` when using `StateResourcesMixin`, to load the data right away. See [Tasks](https://pub.dev/packages/async_state#tasks) in the async_state documentation for details.
+
+Show the asynchronous data with `AsyncStateView`, and pass the task as its `operations` so that its empty and error widgets can reload it:
 
 ```dart
 StateBuilder(
-  listenable: notifier.query,
-  builder: (context, query, child) {
-    return SearchFilters(query: query);
-  },
+  source: (context) => context.source<ProductsNotifier>(),
+  builder: (context, state, child) => AsyncStateView(
+    state: state.products,
+    operations: context.source<ProductsNotifier>().productsTask,
+    dataBuilder: (context, products, child) =>
+        ProductList(filterProducts(products, state.filters)),
+  ),
 );
 ```
 
-You can use `StateField` with ProviderKit's state widgets, including their `.select` and `.multi` variants.
+See [AsyncOperations](https://pub.dev/packages/async_state#asyncoperations) in the async_state documentation and [AsyncStateView](https://pub.dev/packages/state_widgets#asyncstateview) in the state_widgets documentation for details.
 
-Fields owned by a notifier should be disposed when their owner is disposed. Use ProviderKit's automatic resource disposal mixins to manage their lifecycle without manually disposing each field.
+## Testing
 
-See [Automatic Resource Disposal](#automatic-resource-disposal) for details.
+Add [state_test](https://pub.dev/packages/state_test) to your `dev_dependencies` to test a notifier in a few lines. Create it, use it, and list the states that must follow:
 
-> **Tip:** Use `StateField` for supporting values that benefit from independent state and notifications, while keeping your main data state focused on the data it manages.
-
-
-## Automatic Resource Disposal
-
-ProviderKit provides resource mixins that automatically dispose resources when their owning `ChangeNotifier` or `State` is disposed.
-
-They manage the lifecycle of `StateField`, `Mutation`, `MutationGroup`, `Debounce`, and `Throttle`, so you don't need to dispose each resource manually.
-
-### NotifierResourcesMixin
-
-Use `NotifierResourcesMixin` with any `ChangeNotifier`, including ProviderKit notifiers:
-
-```dart
-class SearchNotifier extends ChangeNotifier
-    with NotifierResourcesMixin {
-  late final searchQuery = field('');
-  late final searchMutation = mutation<List<Movie>>();
-  late final searchGroup = mutationGroup<void>();
-  late final searchDebounce = debounce();
-  late final searchThrottle = throttle();
-}
+```yaml
+dev_dependencies:
+  state_test: ^0.1.0
 ```
 
-`ResourceNotifier` is a convenience base class that combines `ChangeNotifier`
-with `NotifierResourcesMixin`:
-
 ```dart
-class SearchNotifier extends ResourceNotifier {
-  late final searchQuery = field('');
-  late final searchMutation = mutation<List<Movie>>();
-}
-```
-
-### StateResourcesMixin
-
-Use `StateResourcesMixin` with the `State` of a `StatefulWidget`:
-
-```dart
-class _SearchPageState extends State<SearchPage>
-    with StateResourcesMixin<SearchPage> {
-  late final searchQuery = field('');
-  late final searchDebounce = debounce();
-}
-```
-
-Declare resources using `late final` so they are created lazily when first accessed and disposed automatically with their owner.
-
-### Shared debounce and throttle helpers
-
-For simple debounced or throttled operations, use `debounceRun()` and `throttleRun()` instead of creating dedicated instances:
-
-```dart
-debounceRun(() => search(query));
-
-throttleRun(() => submit());
-```
-
-Each mixin maintains one shared `Debounce` and `Throttle`, created lazily on first use. Calls without a key share the same operation, while different keys maintain independent operations:
-
-```dart
-debounceRun(
-  () => searchUsers(query),
-  key: 'users',
-);
-
-debounceRun(
-  () => searchMovies(query),
-  key: 'movies',
+testStates(
+  'rebuild shows loading, then the products',
+  build: () => ProductsNotifier(FakeProductRepository()),
+  setUp: (notifier) => notifier.ensureLoaded(),
+  act: (notifier) => notifier.rebuild(),
+  expect: () => [isAsyncLoading(), isAsyncData(fakeProducts)],
 );
 ```
 
-`Debounce` and `Throttle` are provided by [`rate_kit`](https://pub.dev/packages/rate_kit), which ProviderKit uses for its rate-limiting utilities. See its documentation for the complete API.
+It disposes the notifier when the test ends, and it also tests mutations and state fields.
 
-## NestedStateListener
-
-`NestedStateListener` lets you combine multiple state listeners under a single widget without manually nesting them.
-It supports `StateListener`, `ViewStateListener`, and their `.multi` constructors.
+`ProviderKit.configure` can only be called once. If your tests configure it, reset the configuration after each test:
 
 ```dart
-NestedStateListener(
-  listeners: [
-    StateListener.of<AuthNotifier, AuthState>(
-      listener: (context, state) {
-        // Handle authentication state changes.
-      },
-    ),
-    ViewStateListener.of<ProductsNotifier, List<Product>>(
-      dataStateListener: (context, products) {
-        // Handle product updates.
-      },
-    ),
-    StateListener.multi(
-      listenables: () => (
-        cart: cartNotifier.watch,
-        wishlist: wishlistNotifier.watch,
-      ),
-      listener: (context, state) {
-        // Handle combined state changes.
-      },
-    ),
-  ],
-  child: const MyChildWidget(),
-);
-```
----
-
-## NotifierObserver
-
-`NotifierObserver` lets you monitor the lifecycle and state changes of ProviderKit notifiers. It is useful for debugging, logging, analytics, and other application-wide monitoring.
-
-### Debugging with DebugNotifierObserver
-
-Use `DebugNotifierObserver` to log notifier events during development.
-Add it to your existing `ProviderKit.configure()` call at application startup:
-
-```dart
-void main() {
-  ProviderKit.configure(
-    observer: DebugNotifierObserver(),
-    // Other global configuration...
-  );
-
-  runApp(const MyApp());
-}
+tearDown(ProviderKit.resetForTesting);
 ```
 
-`DebugNotifierObserver` uses `debugPrint` to log notifier creation, state changes, errors, and disposal to the debug console.
-For custom logging or analytics, extend `NotifierObserver` and override `onCreate`, `onChange`, `onError`, and `onDispose`.
+## Learn more
 
-
-## VS Code Extension
-
-Speed up ProviderKit development with **ProviderKit Snippets**, a VS Code extension with ready-to-use Dart snippets for common ProviderKit boilerplate.
-
-Type `pk` in a Dart file to discover the available snippets.
-
-[Install VS Code Extension — ProviderKit Snippets](https://marketplace.visualstudio.com/items?itemName=Ram-Prasanth.providerkit-snippets)
+- [In depth](https://github.com/RAMb002/state_kit/blob/main/packages/change_notifier_kit/doc/in_depth.md) — how an async notifier starts, reloads, handles errors, and shows previous data, as well as reusable mixins and custom notifiers.
+- [Recipes](https://github.com/RAMb002/state_kit/blob/main/packages/change_notifier_kit/doc/recipes.md) — pagination and optimistic updates.
 
 ---
 
-### 🛠 Features & Bug Reports
-Have a feature request or found a bug? Open an issue in the
-[GitHub Issue Tracker](https://github.com/RAMb002/provider_kit/issues).
+<!-- #include root:contribute -->
 
-### 🤝 Contributing
+### Contribute and connect
 
-Contributions are welcome. You can open an issue or submit a pull request to
-improve ProviderKit, fix bugs, add features, or improve the documentation.
+- **Bugs and features:** Open an issue in the [issue tracker](https://github.com/RAMb002/state_kit/issues).
+- **Contributing:** Pull requests are welcome. Please read the [contributing guide](https://github.com/RAMb002/state_kit/blob/main/CONTRIBUTING.md) first.
+- **Connect with me:** [ramprasanth.dev](https://ramprasanth.dev)
 
-Please make sure your changes are tested and follow the existing project
-conventions.
-
-### Connect with Me  
-Stay updated and reach out for collaborations!  
-**Website:** [Ram Prasanth](https://ramprasanth.web.app/)  
-
-[![Buy Me a Coffee](https://www.buymeacoffee.com/assets/img/guidelines/download-assets-sm-3.svg)](https://buymeacoffee.com/ramprasanth)
+<!-- #endinclude -->

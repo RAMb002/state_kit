@@ -1,0 +1,21 @@
+name: Set up Flutter
+description: Installs Flutter and the dependencies of every package
+
+inputs:
+  channel:
+    description: The Flutter channel
+    default: stable
+
+runs:
+  using: composite
+  steps:
+    - name: Install Flutter
+      uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        channel: ${{ inputs.channel }}
+        cache: true
+        pub-cache: true
+
+    - name: Install dependencies
+      shell: bash
+      run: flutter pub get

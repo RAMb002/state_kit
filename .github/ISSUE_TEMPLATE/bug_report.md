@@ -7,6 +7,9 @@ assignees:
   - RAMb002
 ---
 
+**Package**
+The package and its version, such as `cubit_kit 0.1.0`.
+
 **Description**
 A clear and concise description of what the bug is.
 

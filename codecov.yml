@@ -1,3 +1,5 @@
+# Shows the coverage of every package. The Build workflow itself requires 100%.
+
 codecov:
   require_ci_to_pass: true
 
@@ -15,27 +17,9 @@ comment:
   require_changes: false
 
 flag_management:
-  individual_flags:
-    - name: provider_kit
-      paths:
-        - packages/provider_kit/**
-      carryforward: false
-      statuses:
-        - type: project
-          target: 100%
-          threshold: 0%
-        - type: patch
-          target: 100%
-          threshold: 0%
-
-    - name: rate_kit
-      paths:
-        - packages/rate_kit/**
-      carryforward: false
-      statuses:
-        - type: project
-          target: 100%
-          threshold: 0%
-        - type: patch
-          target: 100%
-          threshold: 0%
+  default_rules:
+    carryforward: false
+    statuses:
+      - type: project
+        target: 100%
+        threshold: 0%

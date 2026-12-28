@@ -1,10 +1,35 @@
+<p align="center">
+  <img src="../../assets/banners/rate_kit.png"
+   width="100%"
+   alt="rate_kit"
+   style="border-radius: 16px;"
+   />
+</p>
 
-# rate_kit
+<p align="center">
+  <a href="https://github.com/RAMb002/state_kit/actions/workflows/build.yml"><img src="https://github.com/RAMb002/state_kit/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://app.codecov.io/gh/RAMb002/state_kit?flags%5B0%5D=rate_kit"><img src="https://codecov.io/gh/RAMb002/state_kit/branch/main/graph/badge.svg?flag=rate_kit" alt="codecov"></a>
+  <a href="https://opensource.org/license/bsd-2-clause/"><img src="https://img.shields.io/badge/License-BSD%202--Clause-blue.svg" alt="License: BSD 2-Clause"></a>
+</p>
 
 Lightweight, pure-Dart utilities for controlling the timing and frequency of operations.
 
+- [Getting started](#getting-started)
 - [Debounce](#debounce)
 - [Throttle](#throttle)
+
+## Getting started
+
+Add it to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  rate_kit: ^0.0.1
+```
+
+```dart
+import 'package:rate_kit/rate_kit.dart';
+```
 
 ## Debounce
 
@@ -443,3 +468,15 @@ throttle.dispose(key: 'users');
 The `Throttle` instance remains usable.
 
 Calling `dispose()` without a key disposes the entire instance, including all keyed throttles it manages.
+
+---
+
+<!-- #include root:contribute -->
+
+### Contribute and connect
+
+- **Bugs and features:** Open an issue in the [issue tracker](https://github.com/RAMb002/state_kit/issues).
+- **Contributing:** Pull requests are welcome. Please read the [contributing guide](https://github.com/RAMb002/state_kit/blob/main/CONTRIBUTING.md) first.
+- **Connect with me:** [ramprasanth.dev](https://ramprasanth.dev)
+
+<!-- #endinclude -->

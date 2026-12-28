@@ -1,4 +1,14 @@
-## Unreleased
+## 0.6.0
+
+- **Breaking:** rebuilt on
+  [change_notifier_kit](https://pub.dev/packages/change_notifier_kit), which
+  it exports. `ViewState` is now `AsyncState`.
+- **Breaking:** the widgets take a `source` callback, and `.multi` is now
+  `.combine`.
+- **Breaking:** `.of`, the nested `.select`, and `of<P>()` are replaced by
+  `context.source<P>()`.
+- **Breaking:** `StateNotifier` includes `NotifierResourcesMixin`, so remove
+  the mixin from its subclasses.
 
 ## 0.5.1
 - Fixed static analysis issues.

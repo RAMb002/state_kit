@@ -1,0 +1,83 @@
+# Brings every change on main into dev: releases, and anything that was changed
+# on main directly. It keeps one pull request open until dev has everything.
+
+name: Sync dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-dev
+
+jobs:
+  sync:
+    name: Open a pull request to dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create a token of the release app
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Install Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+
+      - name: Merge main and open the pull request
+        env:
+          BRANCH: chore/sync-main
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BODY: |
+            Brings every change on `main` into `dev`: released versions, and anything that was changed on `main` directly.
+
+            Merge it with a merge commit, not a squash. Otherwise, Git does not know that `dev` contains `main`.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # An open pull request is continued, so that no commit on it is lost.
+          url=$(gh pr list --base dev --head "$BRANCH" --json url --jq '.[0].url // empty')
+          start=origin/dev
+          if [[ -n "$url" ]]; then start="origin/$BRANCH"; fi
+          git switch --quiet --force-create "$BRANCH" "$start"
+
+          git merge --no-ff --no-commit origin/main || true
+          if ! git rev-parse --quiet --verify MERGE_HEAD; then
+            echo "dev already contains main."
+            exit 0
+          fi
+
+          if dart tool/merge_changelogs.dart && [[ -z "$(git ls-files --unmerged)" ]]; then
+            if git diff --cached --quiet HEAD; then
+              echo "main has no changes that dev does not have."
+              exit 0
+            fi
+            git commit --message "chore: sync main into dev"
+          elif [[ -z "$url" ]]; then
+            # The pull request shows the conflicts, and can be resolved there.
+            git reset --hard origin/main
+          else
+            echo "::error::main conflicts with $url. Merge main into $BRANCH by hand."
+            exit 1
+          fi
+
+          git push --force-with-lease origin "HEAD:refs/heads/$BRANCH"
+          if [[ -z "$url" ]]; then
+            gh pr create --base dev --head "$BRANCH" \
+              --title "chore: sync main into dev" --body "$BODY"
+          fi

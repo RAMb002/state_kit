@@ -1,0 +1,23 @@
+# Publishes one package to pub.dev.
+#
+# The Release workflow starts it for every tag, such as rate_kit-v0.1.0. To
+# publish again after a failure, re-run the failed job of the release.
+
+name: Publish
+run-name: Publish ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: pub.dev
+    permissions:
+      contents: read
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+    with:
+      working-directory: packages/{package}
